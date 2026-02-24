@@ -1,0 +1,751 @@
+---
+title: "Prova Prática 3 - Inferência"
+subtitle: "Estimativas de máxima verossimilhança"
+lang: "pt-BR"  # Definindo o idioma como português brasileiro
+author: 
+  - name: Pedro Caio
+  - name: Rodrigo Graim
+    affiliations:
+      - name: Universidade Federal do Pará - UFPA
+      - name: Instituto de Ciências Exatas e Naturais - ICEN
+      - name: Faculdade de Estatística - FAEST
+lightbox:
+  # Abre uma imagem em uma janela modal
+  match: auto
+  # Efeito de abertura da janela
+  effect: zoom
+  # Posição do descritor da imagem
+  desc-position: bottom
+  # Loop para que a imagem possa ser vista novamente
+  loop: true
+format:
+  html:
+    math: mathjax
+    # Table of contents
+    toc: true
+    # Nível de detalhe do sumário
+    toc-depth: 3
+    # Número de tópicos expandidos
+    toc-expand: 1
+    # Título do sumário
+    toc-title: Sumário
+    # Número de seções
+    number-sections: true
+    # Code folding
+    code-fold: true
+    # Sumário do código
+    code-summary: "Mostrar Código"
+    # Tools para o código
+    code-tools: true
+    # Temas
+    theme:
+        # Tema do slide
+        light: flatly
+        dark: darkly
+editor: visual
+---
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+setwd("C:\\Users\\Pedro Caio\\Documents\\Materias-Curso-de-Estatistica\\17.Inferência_1(2024.4)") #trocar
+library(ggplot2)
+library(plotly)
+library(knitr)
+library(readxl)
+library(tinytex)
+```
+
+# Weibull
+
+Seja $X_1, X_2, \dots, X_n$ uma amostra aleatória de uma distribuição Weibull $W\left(\alpha,\gamma\right)$, $x \geqslant 0$, com função de probabilidade:
+
+$$
+f(x_i|\alpha; \gamma) = \frac{\gamma}{\alpha^\gamma}x_{i}^{\gamma-1} exp\left[-\left(\frac{x_i}{\alpha}\right)^\gamma\right]
+$$
+
+## Função de Verossimilhança
+
+$$
+L(\alpha,\gamma|x_i) = \gamma^n \alpha^{-n\gamma}\prod^n_{i=1} x_{i}^{\gamma-1}exp\left[-\sum^n_{i=1}\left(\frac{x_i}{\alpha}\right)^\gamma\right]
+$$
+
+## Função Log Verossimilhança
+
+$$
+\ell(\alpha, \gamma) = \ln L(\alpha,\gamma|x_i).
+$$
+
+Substituindo $L(\alpha,\gamma|x_i)$:
+
+$$
+\ell(\alpha, \gamma) = \sum_{i=1}^{n} \ln \left( \frac{\gamma}{\alpha^\gamma} x_i^{\gamma-1} \exp\left[-\left(\frac{x_i}{\alpha}\right)^\gamma\right] \right).
+$$
+
+Usando propriedades do logaritmo, separamos os termos:
+
+$$
+\ell(\alpha, \gamma) = \sum_{i=1}^{n} \left( \ln(\gamma) - \gamma \ln(\alpha) + (\gamma - 1) \ln(x_i) - \left(\frac{x_i}{\alpha}\right)^\gamma \right).
+$$
+
+### Expressão Final da Log-Verossimilhança
+
+A expressão final da log-verossimilhança é:
+
+$$
+\ell(\alpha, \gamma) = n \ln(\gamma) - n \gamma \ln(\alpha) + (\gamma - 1) \sum_{i=1}^{n} \ln(x_i) - \sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma.
+$$
+
+## Vetor Escore
+
+O vetor escore é o gradiente da log-verossimilhança em relação aos parâmetros $\alpha$ e $\gamma$. Ele é dado por:
+
+$$
+U(\alpha, \gamma) = \left( \frac{\partial \ell}{\partial \alpha}, \frac{\partial \ell}{\partial \gamma} \right).
+$$
+
+### Derivada em relação a $\alpha$
+
+A derivada da log-verossimilhança em relação a $\alpha$ é:
+
+$$
+\frac{\partial \ell}{\partial \alpha} = \frac{\gamma}{\alpha^{\gamma+1}} \sum_{i=1}^{n} x_i^\gamma - \frac{n\gamma}{\alpha}.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $\frac{\gamma}{\alpha^{\gamma+1}} \sum_{i=1}^{n} x_i^\gamma$, vem da derivada do termo $-\sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma$.
+-   O segundo termo, $-\frac{n\gamma}{\alpha}$, vem da derivada do termo $-n\gamma \ln(\alpha)$.
+
+### Derivada em relação a $\gamma$:
+
+A derivada da log-verossimilhança em relação a $\gamma$ é:
+
+$$
+\frac{\partial \ell}{\partial \gamma} = \frac{n}{\gamma} - n \ln(\alpha) + \sum_{i=1}^{n} \ln(x_i) - \sum_{i=1}^{n} \left( \frac{x_i}{\alpha} \right)^\gamma \ln\left( \frac{x_i}{\alpha} \right).
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $\frac{n}{\gamma}$, vem da derivada do termo $n \ln(\gamma)$.
+-   O segundo termo, $-n \ln(\alpha)$, vem da derivada do termo $-n\gamma \ln(\alpha)$.
+-   O terceiro termo, $\sum_{i=1}^{n} \ln(x_i)$, vem da derivada do termo $(\gamma - 1) \sum_{i=1}^{n} \ln(x_i)$.
+-   O quarto termo, $-\sum_{i=1}^{n} \left( \frac{x_i}{\alpha} \right)^\gamma \ln\left( \frac{x_i}{\alpha} \right)$, vem da derivada do termo $-\sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma$.
+
+### Vetor Escore Final
+
+O vetor escore é dado por:
+
+$$
+U(\alpha, \gamma) = 
+\begin{bmatrix}
+\frac{\gamma}{\alpha^{\gamma+1}} \sum_{i=1}^{n} x_i^\gamma - \frac{n\gamma}{\alpha} \\
+\frac{n}{\gamma} - n \ln(\alpha) + \sum_{i=1}^{n} \ln(x_i) - \sum_{i=1}^{n} \left( \frac{x_i}{\alpha} \right)^\gamma \ln\left( \frac{x_i}{\alpha} \right) \\
+\end{bmatrix}.
+$$
+
+## Matriz Hessiana
+
+A matriz Hessiana é a matriz das segundas derivadas parciais da log-verossimilhança em relação aos parâmetros $\alpha$ e $\gamma$. Vamos calcular cada elemento da matriz.
+
+------------------------------------------------------------------------
+
+### Segunda Derivada em relação a $\alpha$
+
+A segunda derivada da log-verossimilhança em relação a $\alpha$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \alpha^2} = \frac{n\gamma}{\alpha^2} - \frac{\gamma(\gamma+1)}{\alpha^{\gamma+2}} \sum_{i=1}^n x_i^\gamma.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $\frac{n\gamma}{\alpha^2}$, vem da derivada de $-\frac{n\gamma}{\alpha}$.
+-   O segundo termo, $-\frac{\gamma(\gamma+1)}{\alpha^{\gamma+2}} \sum_{i=1}^n x_i^\gamma$, vem da derivada de $\frac{\gamma}{\alpha^{\gamma+1}} \sum_{i=1}^n x_i^\gamma$.
+
+------------------------------------------------------------------------
+
+### Segunda Derivada em relação a $\gamma$
+
+A segunda derivada da log-verossimilhança em relação a $\gamma$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \gamma^2} = -\frac{n}{\gamma^2} - \sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma \log\left( \frac{x_i}{\alpha} \right)^2.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $-\frac{n}{\gamma^2}$, vem da derivada de $\frac{n}{\gamma}$.
+-   O segundo termo, $-\sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma \log\left( \frac{x_i}{\alpha} \right)^2$, vem da derivada de $-\sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma \log\left( \frac{x_i}{\alpha} \right)$.
+
+------------------------------------------------------------------------
+
+### Derivada Parcial Mista ($\alpha$ e $\gamma$)
+
+A derivada parcial mista da log-verossimilhança em relação a $\alpha$ e $\gamma$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \alpha \partial \gamma} = \sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma - \frac{\gamma \alpha^{\gamma-1}}{\alpha^{2\gamma}} \sum_{i=1}^n x_i^\gamma \cdot \log\left( \frac{x_i}{\alpha} \right) - \frac{n}{\alpha} - \frac{1}{\alpha}.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $\sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma$, vem da derivada de $\frac{\gamma}{\alpha^{\gamma+1}} \sum_{i=1}^n x_i^\gamma$ em relação a $\gamma$.
+-   O segundo termo, $-\frac{\gamma \alpha^{\gamma-1}}{\alpha^{2\gamma}} \sum_{i=1}^n x_i^\gamma \cdot \log\left( \frac{x_i}{\alpha} \right)$, vem da derivada de $-\sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma \log\left( \frac{x_i}{\alpha} \right)$ em relação a $\alpha$.
+-   Os termos $-\frac{n}{\alpha}$ e $-\frac{1}{\alpha}$ são constantes que surgem da diferenciação.
+
+------------------------------------------------------------------------
+
+### Matriz Hessiana Final
+
+Montando a matriz Hessiana, temos:
+
+$$
+H(\alpha, \gamma) =
+\begin{bmatrix}
+\frac{n\gamma}{\alpha^2} - \frac{\gamma(\gamma+1)}{\alpha^{\gamma+2}} \sum_{i=1}^n x_i^\gamma 
+& 
+\sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma - \frac{\gamma \alpha^{\gamma-1}}{\alpha^{2\gamma}} \sum_{i=1}^n x_i^\gamma \cdot \log\left( \frac{x_i}{\alpha} \right) - \frac{n}{\alpha} - \frac{1}{\alpha}
+\\
+\sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma - \frac{\gamma \alpha^{\gamma-1}}{\alpha^{2\gamma}} \sum_{i=1}^n x_i^\gamma \cdot \log\left( \frac{x_i}{\alpha} \right) - \frac{n}{\alpha} - \frac{1}{\alpha}
+& 
+-\frac{n}{\gamma^2} - \sum_{i=1}^n \left( \frac{x_i}{\alpha} \right)^\gamma \log\left( \frac{x_i}{\alpha} \right)^2
+\end{bmatrix}.
+$$
+
+## Testes
+
+```{r}
+# --------------------------------------------------------------
+setwd("C:\\Users\\Pedro Caio\\Documents\\Materias-Curso-de-Estatistica\\17.Inferência_1(2024.4)")
+dados <- read.csv("dados_ajuste_prova3.csv", sep = ',', header=TRUE)
+
+# Função Optim
+
+xi <- dados$x
+a <- scale(xi)    
+#Sabemos que alpha é a escala, então usei esta função para encontrar a excala de xi (n sei se está correto)
+
+g <- gamma(xi) #Declarei que g (gama) é 1 para testar se a função está funcionando
+theta_a <- c(a,g)
+theta0 <- c(5,5)
+
+# Optim
+
+We_LogV <- function(theta_a, xi){
+  A <- theta_a[1]
+  G <- theta_a[2]
+  xi <- dados$x
+  n <- length(xi)
+  
+  l_1 <- n*log(G) - n*G*log(A) + (G-1)*sum(log(xi)) - sum((xi/A)^G)
+  return(-l_1)
+}
+
+We_Opt <- optim(par = theta0, fn= We_LogV, gr = NULL, method = "BFGS", hessian = TRUE)
+
+We_Opt
+
+# Newton Raphson
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# --------------------------------------------------------------
+```
+
+# Log-Normal
+
+Seja $X_1, X_2, \dots, X_n$ uma amostra aleatória de uma distribuição Log-Normal $LogNormal\left(\mu,\sigma^2\right)$, $x \geqslant 0$, com função de probabilidade:
+
+$$
+f(x_i|\mu; \sigma) = \frac{1}{x\sigma\sqrt{2\pi}}exp\left[ -\frac{1}{2\sigma^2}(log(x)-\mu)^2 \right]
+$$
+
+## Função de Verossimilhança
+
+$$
+L(\mu,\sigma|x_i) = \sigma^{-n}(2\pi)^{-\frac{n}{2}} \prod^n_{i=1}\frac{1}{xi} exp \left[ -\frac{1}{2\sigma^2} \sum^n_{i=1}\left( log(xi) - \mu \right)^2  \right]
+$$
+
+## Função Log Verossimilhança
+
+$$
+\ell(\mu, \sigma) = \ln L(\mu,\sigma|x_i).
+$$
+
+Substituindo $L(\mu,\sigma|x_i)$:
+
+$$
+\ell(\mu, \sigma) = \sum_{i=1}^{n} \ln \left( \frac{1}{\sqrt{2\pi }x_i\sigma} \exp\left[-\frac{1}{2}\left(\frac{\log(x_i) - \mu}{\sigma}\right)^2\right] \right).
+$$
+
+Usando propriedades do logaritmo, separamos os termos:
+
+$$
+\ell(\mu, \sigma) = \sum_{i=1}^{n} \left( -\frac{1}{2} \ln(2\pi) - \ln(\sigma) - \ln(x_i) - \frac{1}{2} \left(\frac{\log(x_i) - \mu}{\sigma}\right)^2 \right).
+$$
+
+### Expressão Final da Log-Verossimilhança
+
+A expressão final da log-verossimilhança é:
+
+$$
+\ell(\mu, \sigma) = -n \ln(\sigma) - \frac{n}{2} \ln(2\pi) - \sum_{i=1}^{n} \ln(x_i) - \frac{1}{2\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2.
+$$
+
+## Vetor Escore da Distribuição Log-Normal
+
+O vetor escore é o gradiente da log-verossimilhança em relação aos parâmetros $\mu$ e $\sigma$. Ele é dado por:
+
+$$
+U(\mu, \sigma) = \left( \frac{\partial \ell}{\partial \mu}, \frac{\partial \ell}{\partial \sigma} \right).
+$$
+
+### Derivada em relação a $\mu$
+
+A derivada da log-verossimilhança em relação a $\mu$ é:
+
+$$
+\frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right).
+$$
+
+#### Explicação:
+
+-   O termo $\frac{1}{\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)$ vem da derivada do termo $-\frac{1}{2\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2$ em relação a $\mu$.
+
+------------------------------------------------------------------------
+
+### Derivada em relação a $\sigma$
+
+A derivada da log-verossimilhança em relação a $\sigma$ é:
+
+$$
+\frac{\partial \ell}{\partial \sigma} = -\frac{n}{\sigma} + \frac{\sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2}{\sigma^3}.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $-\frac{n}{\sigma}$, vem da derivada do termo $-n \ln(\sigma)$.
+-   O segundo termo, $\frac{\sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2}{\sigma^3}$, vem da derivada do termo $-\frac{1}{2\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2$ em relação a $\sigma$.
+
+------------------------------------------------------------------------
+
+### Vetor Escore Final
+
+O vetor escore é dado por:
+
+$$
+U(\mu, \sigma) = 
+\begin{bmatrix}
+\frac{1}{\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right) \\
+-\frac{n}{\sigma} + \frac{\sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2}{\sigma^3} \\
+\end{bmatrix}.
+$$
+
+## Matriz Hessiana da Distribuição Log-Normal
+
+A matriz Hessiana é a matriz das segundas derivadas parciais da log-verossimilhança em relação aos parâmetros $\mu$ e $\sigma$. Vamos calcular cada elemento da matriz.
+
+------------------------------------------------------------------------
+
+### Segunda Derivada em relação a $\mu$
+
+A segunda derivada da log-verossimilhança em relação a $\mu$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \mu^2} = -\frac{n}{\sigma^2}.
+$$
+
+#### Explicação:
+
+-   O termo $-\frac{n}{\sigma^2}$ vem da derivada de $\frac{1}{\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)$ em relação a $\mu$.
+
+------------------------------------------------------------------------
+
+### Segunda Derivada em relação a $\sigma$
+
+A segunda derivada da log-verossimilhança em relação a $\sigma$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \sigma^2} = \frac{n}{\sigma^2} - \frac{3}{\sigma^4} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $\frac{n}{\sigma^2}$, vem da derivada de $-\frac{n}{\sigma}$.
+-   O segundo termo, $-\frac{3}{\sigma^4} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2$, vem da derivada de $\frac{\sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2}{\sigma^3}$.
+
+------------------------------------------------------------------------
+
+### Derivada Parcial Mista ($\mu$ e $\sigma$)
+
+A derivada parcial mista da log-verossimilhança em relação a $\mu$ e $\sigma$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \mu \partial \sigma} = \frac{\partial^2 \ell}{\partial \sigma \partial \mu} = -\frac{2}{\sigma^3} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right).
+$$
+
+#### Explicação:
+
+-   O termo $-\frac{2}{\sigma^3} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)$ vem da derivada de $\frac{1}{\sigma^2} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)$ em relação a $\sigma$.
+
+------------------------------------------------------------------------
+
+### Matriz Hessiana Final
+
+Montando a matriz Hessiana, temos:
+
+$$
+H(\mu, \sigma) =
+\begin{bmatrix}
+-\frac{n}{\sigma^2} 
+& 
+-\frac{2}{\sigma^3} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)
+\\
+-\frac{2}{\sigma^3} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)
+& 
+\frac{n}{\sigma^2} - \frac{3}{\sigma^4} \sum_{i=1}^{n} \left( \log(x_i) - \mu \right)^2
+\end{bmatrix}.
+$$
+
+## Testes
+
+```{r}
+# --------------------------------------------------------------
+setwd("C:/Users/Rodrigo/Desktop/Repositórios/Inferencia 2024/ProvaPratica3_Inf/caio")
+dados <- read.csv("dados_ajuste_prova3.csv", sep = ',', header=TRUE)
+
+
+X <- dados$X
+xi <- dados$x
+n <- length(xi)
+sigma <- sd(xi)
+mi <- mean(xi)
+
+theta0 <- c(5,5)
+  
+theta_b <- c(mi, sigma)
+
+# Optim
+
+LM_LogV <- function(theta_b, xi){
+  
+  M <- theta_b[1]
+  S <- theta_b[2]
+  n <- length(xi)
+  xi <- dados$x
+  
+  l_2 <- -n*log(S) - (n/2)*log(2*pi) - sum(log(xi)) - (1/S^2)*sum(log(xi)-M)^2
+  return(-l_2)
+}
+
+LM_Opt <- optim(par = theta0, fn = LM_LogV, gr= NULL, method = "BFGS", hessian = TRUE, xi)
+
+LM_Opt
+
+hist(LM_Opt, ylab = "frequencia", xlab = "dados", freq = FALSE)
+
+
+#______________
+# Newton Raphson
+# Vetor Escore
+X <- dados$X
+xi <- dados$x
+n <- length(xi)
+sigma <- sd(xi)
+mi <- mean(xi)
+
+theta0 <- c(5,5)
+  
+theta_b <- c(mi, sigma)
+
+x <- dlnorm(xi, mi, sigma)
+
+U <- function(theta_b, xi){
+  U_mu <- (1/theta_b[2]^2)*(log(xi)-theta_b[1])
+  U_sigma <- -(n/theta_b[2])+(sum(log(xi)-theta_b[1])^2)/theta_b[2]^3
+  
+  return(c(U_mu, U_sigma))
+}
+
+# Matriz Hessiana
+
+H <- function(theta_b,xi){
+  
+  m_2 <- n/theta[2]^2
+  sig_2 <- (n/theta[2]^2)-(3/theta[2]^4)*(sum(log(xi)-theta[1])^2)
+  mu_sig <- -(2/theta[2]^3)*(sum(log(xi)-theta[1]))
+  #mu_sig = sig_mu
+  
+  return(matrix(c(m_2, mu_sig, mu_sig, sig_2), nrow = 2, ncol = 2))
+}
+
+theta0 <- c(5,5)
+dif <- 1
+erro <- 10^(-6)
+i <- 1
+  
+while(dif>erro){
+  
+  H0 <- H(theta_b = theta0, xi)
+  U0 <- U(theta_b = theta0, xi)
+  prodHU <- solve(H0, U0)
+  theta1 <- theta0 - prodHU
+  dif <- max(abs(theta1-theta0))
+  
+  theta0 <- theta1
+  i <- i+1
+  cat("Iter:" ,i, "est:", theta1, "\n")
+  
+}
+  
+
+  
+hist(xi, ylab = "frequencia", xlab = "dados", freq = FALSE)
+
+
+
+
+
+
+
+
+
+
+
+
+
+# --------------------------------------------------------------
+```
+
+# Gama Generalizada
+
+Seja $X_1, X_2, \dots, X_n$ uma amostra aleatória de uma distribuição Weibull $GG\left(\alpha,s ,\gamma\right)$, $x \geqslant 0$, com função de probabilidade:
+
+$$
+f(x_i| \alpha; s; \gamma) = \frac{\gamma}{\Gamma(s)\alpha^{s\gamma}}x_{i}^{s\gamma-1} exp\left[-\left(\frac{x_i}{\alpha}\right)^\gamma\right]
+$$
+
+## Função de Verossimilhança
+
+$$
+L(\alpha,s,\gamma|x_i) = \prod_{i=1}^{n} f(x_i) = \prod_{i=1}^{n} \left( \frac{\gamma}{\Gamma(s)\alpha^{s\gamma}} x_i^{s\gamma-1} \exp\left[-\left(\frac{x_i}{\alpha}\right)^\gamma\right] \right)
+$$
+
+## Função Log Verossimilhança
+
+$$
+\ell(\alpha, s, \gamma) = L(\alpha,s,\gamma|x_i).
+$$
+
+Substituindo $L(\alpha,s,\gamma|x_i)$:
+
+$$
+\ell(\alpha, s, \gamma) = \sum_{i=1}^{n} \ln \left( \frac{\gamma}{\Gamma(s)\alpha^{s\gamma}} x_i^{s\gamma-1} \exp\left[-\left(\frac{x_i}{\alpha}\right)^\gamma\right] \right).
+$$
+
+Usando propriedades do logaritmo, separamos os termos:
+
+$$
+\ell(\alpha, s, \gamma) = \sum_{i=1}^{n} \left( \ln(\gamma) - \ln(\Gamma(s)) - s\gamma \ln(\alpha) + (s\gamma - 1) \ln(x_i) - \left(\frac{x_i}{\alpha}\right)^\gamma \right).
+$$
+
+### Expressão Final da Log-Verossimilhança
+
+A expressão final da log-verossimilhança é:
+
+$$
+\ell(\alpha, s, \gamma) = n \ln(\gamma) - n \ln(\Gamma(s)) - n s \gamma \ln(\alpha) + (s\gamma - 1) \sum_{i=1}^{n} \ln(x_i) - \sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma.
+$$
+
+## Vetor Escore
+
+$$
+U(\alpha, s, \gamma) = \left( \frac{\partial \ell}{\partial \alpha}, \frac{\partial \ell}{\partial s}, \frac{\partial \ell}{\partial \gamma} \right).
+$$
+
+### Derivada em relação a $\alpha$
+
+A derivada da log-verossimilhança em relação a $\alpha$ é:
+
+$$
+\frac{\partial \ell}{\partial \alpha} = -\frac{n s \gamma}{\alpha} + \frac{\gamma}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $-\frac{n s \gamma}{\alpha}$, vem da derivada de $-n s \gamma \ln(\alpha)$.
+-   O segundo termo, $\frac{\gamma}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma$, vem da derivada de $-\sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma$.
+
+------------------------------------------------------------------------
+
+### Derivada em relação a $s$
+
+A derivada da log-verossimilhança em relação a $s$ é:
+
+$$
+\frac{\partial \ell}{\partial s} = -n \psi(s) + \gamma \sum_{i=1}^{n} \ln(x_i) - n \gamma \ln(\alpha).
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $-n \psi(s)$, vem da derivada de $-n \ln(\Gamma(s))$ onde $\psi(s)$ é a função digamma.
+-   O segundo termo, $\gamma \sum_{i=1}^{n} \ln(x_i)$, vem da derivada de $(s \gamma - 1) \sum_{i=1}^{n} \ln(x_i)$.
+-   O terceiro termo, $-n \gamma \ln(\alpha)$, vem da derivada de $-n s \gamma \ln(\alpha)$.
+
+------------------------------------------------------------------------
+
+### Derivada em relação a $\gamma$
+
+A derivada da log-verossimilhança em relação a $\gamma$ é:
+
+$$
+\frac{\partial \ell}{\partial \gamma} = \frac{n}{\gamma} - n s \ln(\alpha) + s \sum_{i=1}^{n} \ln(x_i) - \sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma \ln\left(\frac{x_i}{\alpha}\right).
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $\frac{n}{\gamma}$, vem da derivada de $n \ln(\gamma)$.
+-   O segundo termo, $-n s \ln(\alpha)$, vem da derivada de $-n s \gamma \ln(\alpha)$.
+-   O terceiro termo, $s \sum_{i=1}^{n} \ln(x_i)$, vem da derivada de $(s \gamma - 1) \sum_{i=1}^{n} \ln(x_i)$.
+-   O quarto termo, $-\sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma \ln\left(\frac{x_i}{\alpha}\right)$, vem da derivada de $-\sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma$.
+
+------------------------------------------------------------------------
+
+### Vetor Escore Final
+
+O vetor escore é dado por:
+
+$$
+U(\alpha, s, \gamma) = 
+\begin{bmatrix}
+-\frac{n s \gamma}{\alpha} + \frac{\gamma}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma \\
+-n \psi(s) + \gamma \sum_{i=1}^{n} \ln(x_i) - n \gamma \ln(\alpha) \\
+\frac{n}{\gamma} - n s \ln(\alpha) + s \sum_{i=1}^{n} \ln(x_i) - \sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma \ln\left(\frac{x_i}{\alpha}\right)
+\end{bmatrix}.
+$$
+
+## Matriz Hessiana da Distribuição Gama Generalizada
+
+### Segunda Derivada em relação a $\alpha$
+
+A segunda derivada da log-verossimilhança em relação a $\alpha$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \alpha^2} = \frac{n s \gamma}{\alpha^2} - \frac{\gamma (\gamma + 1)}{\alpha^{\gamma + 2}} \sum_{i=1}^{n} x_i^\gamma.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $\frac{n s \gamma}{\alpha^2}$, vem da derivada de $-\frac{n s \gamma}{\alpha}$.
+-   O segundo termo, $-\frac{\gamma (\gamma + 1)}{\alpha^{\gamma + 2}} \sum_{i=1}^{n} x_i^\gamma$, vem da derivada de $\frac{\gamma}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma$.
+
+------------------------------------------------------------------------
+
+### Segunda Derivada em relação a $s$
+
+A segunda derivada da log-verossimilhança em relação a $s$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial s^2} = -n \psi'(s).
+$$
+
+#### Explicação:
+
+-   O termo $-n \psi'(s)$ vem da derivada de $-n \psi(s)$, onde $\psi'(s)$ é a função trigamma, que é a derivada da função digamma.
+
+------------------------------------------------------------------------
+
+### Segunda Derivada em relação a $\gamma$
+
+A segunda derivada da log-verossimilhança em relação a $\gamma$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \gamma^2} = -\frac{n}{\gamma^2} - \sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma \left(\ln\left(\frac{x_i}{\alpha}\right)\right)^2.
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $-\frac{n}{\gamma^2}$, vem da derivada de $\frac{n}{\gamma}$.
+-   O segundo termo, $-\sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma \left(\ln\left(\frac{x_i}{\alpha}\right)\right)^2$, vem da derivada de $-\sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma \ln\left(\frac{x_i}{\alpha}\right)$.
+
+------------------------------------------------------------------------
+
+### Derivada Parcial Mista ($\alpha$ e $s$)
+
+A derivada parcial mista da log-verossimilhança em relação a $\alpha$ e $s$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \alpha \partial s} = -\frac{n \gamma}{\alpha}.
+$$
+
+#### Explicação:
+
+-   O termo $-\frac{n \gamma}{\alpha}$ vem da derivada de $-\frac{n s \gamma}{\alpha}$ em relação a $s$.
+
+------------------------------------------------------------------------
+
+### Derivada Parcial Mista ($\alpha$ e $\gamma$)
+
+A derivada parcial mista da log-verossimilhança em relação a $\alpha$ e $\gamma$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial \alpha \partial \gamma} = -\frac{n s}{\alpha} + \frac{1}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma \left(1 + \gamma \ln\left(\frac{x_i}{\alpha}\right)\right).
+$$
+
+#### Explicação:
+
+-   O primeiro termo, $-\frac{n s}{\alpha}$, vem da derivada de $-\frac{n s \gamma}{\alpha}$ em relação a $\gamma$.
+-   O segundo termo, $\frac{1}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma \left(1 + \gamma \ln\left(\frac{x_i}{\alpha}\right)\right)$, vem da derivada de $\frac{\gamma}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma$ em relação a $\gamma$.
+
+------------------------------------------------------------------------
+
+### Derivada Parcial Mista ($s$ e $\gamma$)
+
+A derivada parcial mista da log-verossimilhança em relação a $s$ e $\gamma$ é:
+
+$$
+\frac{\partial^2 \ell}{\partial s \partial \gamma} = \sum_{i=1}^{n} \ln(x_i) - n \ln(\alpha).
+$$
+
+#### Explicação:
+
+-   O termo $\sum_{i=1}^{n} \ln(x_i) - n \ln(\alpha)$ vem da derivada de $\gamma \sum_{i=1}^{n} \ln(x_i) - n \gamma \ln(\alpha)$ em relação a $s$.
+
+------------------------------------------------------------------------
+
+### Matriz Hessiana Final
+
+Montando a matriz Hessiana, temos:
+
+$$
+H(\alpha, s, \gamma) =
+\begin{bmatrix}
+\frac{n s \gamma}{\alpha^2} - \frac{\gamma (\gamma + 1)}{\alpha^{\gamma + 2}} \sum_{i=1}^{n} x_i^\gamma 
+& 
+-\frac{n \gamma}{\alpha}
+&
+-\frac{n s}{\alpha} + \frac{1}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma \left(1 + \gamma \ln\left(\frac{x_i}{\alpha}\right)\right)
+\\
+-\frac{n \gamma}{\alpha}
+&
+-n \psi'(s)
+&
+\sum_{i=1}^{n} \ln(x_i) - n \ln(\alpha)
+\\
+-\frac{n s}{\alpha} + \frac{1}{\alpha^{\gamma + 1}} \sum_{i=1}^{n} x_i^\gamma \left(1 + \gamma \ln\left(\frac{x_i}{\alpha}\right)\right)
+&
+\sum_{i=1}^{n} \ln(x_i) - n \ln(\alpha)
+&
+-\frac{n}{\gamma^2} - \sum_{i=1}^{n} \left(\frac{x_i}{\alpha}\right)^\gamma \left(\ln\left(\frac{x_i}{\alpha}\right)\right)^2
+\end{bmatrix}.
+$$

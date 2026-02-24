@@ -1,0 +1,108 @@
+---
+title: "Solução de exemplos e exercícios"
+subtitle: "Aula 15/01/2025"
+author: 
+  - name: Rodrigo Marreiros Tavares Graim
+    affiliations:
+      - name: Faculdade de Estatística - FAEST
+      - name: Universidade Federal do Pará - UFPA
+        department: Instituto de Ciências Exatas e Naturais - ICEN
+        
+    email: rodrigo.graim@icen.ufpa.br
+    
+format:
+  html: default
+  pdf: default
+editor: visual
+lang: pt
+theme: darkly
+---
+
+# Estimadores Eficientes
+
+## Exercício 9
+
+Sejam $(X_1, \ldots, X_n)$ uma a.a. da v.a. $X\sim\text{Poisson}(\theta)$. Obtenha um estimador eficiente para $(\theta)$.
+
+### Solução:
+
+Sabemos que $X\sim\text{Poisson}(\theta)$, portanto:
+
+- $E(X)=\theta$.
+- $VAR(X)=\theta$.
+
+Logo, podemos assumir que
+
+$\theta = \overline{x}$.
+
+Temos que:
+
+$VAR(\theta)=VAR(\overline{x})=VAR( \frac{\sum X_i}{n}) = \frac{1}{n²} . \sum_{i=1}^n VAR(X_i)$ 
+
+$= \frac{1}{n²} . n.\theta = \frac{\theta}{n}$
+
+Para o calculo de LI, temos:
+
+$log[f(x)] = log[\frac{e^\theta . \theta^x}{x!}]$
+
+$=log(e^-\theta) + log(\theta^x) - log(x!)$
+
+$= -\theta + xlog(\theta^x) - log(x!)$
+
+A derivada de primeira ordem,
+
+$\frac{\partial}{\partial x}. log f(x) = -1 + \frac{x}{\theta} - 0$
+
+$= \frac{x}{\theta} - 1$
+
+A de segunda ordem,
+
+$\frac{\partial^2}{\partial \theta^2} . log f(x) = - \frac{x}{\theta^2}$
+
+A esperança é:
+
+$E[\frac{\partial^2}{\partial \theta^2} . log f(x)]$
+
+$= - E[\frac{-x}{\theta}] = \frac{1}{\theta^2} . E(x) - \frac{\theta}{\theta^2}$
+
+$= \frac{1}{\theta}= I_F(\theta)$
+
+Assim,
+
+$LI(\theta) = \frac{1}{n . I_F(\theta)} = \frac{1}{n . \frac{1}{\theta}}$
+
+$= \frac{\theta}{n}$
+
+Como, $VAR(\theta) = LI(\theta)$, temos que $\theta = \overline{x}$. Portanto é um estimador eficiente
+
+# Estatísticas Suficientes
+
+## Exercício 10
+
+Sejam $(X_1, \ldots, X_n)$ uma a.a. da v.a. $X\sim\text{Ber}(\theta)$. Verifique se $T = \sum_{i=1}^n (Xi)$ suficiente para $\theta$.
+
+### Solução:
+
+Temos que, para a condicional:
+
+
+$P(X_1, \ldots, X_n | T=t) = \frac{P(X_1, \ldots, X_n ; T=t)}{P(T=t)}$
+
+Sabemos que, $xi = \{0,1\}$ , (i=1, ... ,n) e também, $T = \sum_{i=1}^n Xi \sim Ber(n,\theta), T= \{ 0,1,2,\dots,n\}$. Assim,
+
+= $\frac{P(X_1,X_2,...,X_n)}{P(T=t)} = \frac{P(X_1=x_1) . P(X_2=x_2) \dots  P(X_n=x_n) }{P(T=t)}$.
+
+$= \frac{\theta^{x_1} (1-\theta)^{1-x_1}.\theta^{x_2} (1-\theta)^{1-x_2}  \dots \theta^{x_n} (1-\theta)^{1-x_n}}{\binom{n}{k}\theta^t (1-\theta)^{n-t}}$
+
+$= \frac{\theta^{x_1+x_2+ \dots+x_n} (1-\theta)^{(1-x1)+(1-x_2)+\dots+(1-x_n)}}{{\binom{n}{k}\theta^t (1-\theta)^{n-t}}}$
+
+$=\frac{\theta^{\sum xi} . (1-\theta)^{n-\sum xi}}{{\binom{n}{\sum xi}}\theta^{\sum xi} . (1-\theta)^{n-\sum xi}}$
+
+$= \frac{1}{{\binom{n}{\sum xi}}}$ 
+
+Obs: O resultado da condicional não pode depender do parâmetro (no caso, $\theta$)
+
+Portanto, $T=\sum xi$ é uma estatística suficiente
+
+$\widehat{\theta} = \overline{x} = \frac{\sum xi}{n}$
+

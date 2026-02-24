@@ -1,0 +1,17 @@
+h1 {
+  color: white; /* Cor dos tópicos principais */
+  margin-bottom: 50px; /* Espaço abaixo dos sub-subtópicos */
+}
+
+h2 {
+  color: white; /* Cor dos subtópicos */
+}
+
+h3 {
+  color: #7fffd4; /* Cor dos sub-subtópicos */
+}
+h4 {
+  color: white; /* Cor dos sub-sub-subtópicos */
+  margin-top: 40px; /* Espaço acima dos sub-subtópicos */
+  margin-bottom: 20px; /* Espaço abaixo dos sub-subtópicos */
+}

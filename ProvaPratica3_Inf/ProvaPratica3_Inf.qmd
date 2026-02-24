@@ -1,0 +1,338 @@
+---
+title: "Prova Prática 3 - Inferência"
+subtitle: "Estimativas de máxima verossimilhança"
+author: 
+  - name: Pedro Caio
+  - name: Rodrigo Graim
+    affiliations:
+      - name: Faculdade de Estatística - FAEST
+      - name: Universidade Federal do Pará - UFPA
+        department: Instituto de Ciências Exatas e Naturais - ICEN
+format:
+  html:
+    math: mathjax
+  pdf: default
+editor: visual
+lang: pt
+theme: darkly
+---
+
+```{r, echo=FALSE}
+#setwd("C:/Users/Rodrigo/Desktop/Repositórios/Inferencia 2024/ProvaPratica3_Inf") #trocar
+#library(ggplot2)
+#library(plotly)
+#library(knitr)
+#library(readxl)
+#library(tinytex)
+```
+
+# Weibull
+
+Seja $X_1, X_2, \dots, X_n$ uma amostra aleatória de uma distribuição Weibull $W\left(\alpha,\gamma\right)$, $x \geqslant 0$, com função de probabilidade:
+
+$$f(x; \alpha, \gamma) = \frac{\gamma}{\alpha^\gamma}x^{\gamma-1}    exp\left[-\left(\frac{x}{\alpha}\right)^\gamma\right]$$
+
+### 1- Função de Verossimilhança
+
+$$ L(\alpha,\gamma|x) = \gamma^n \alpha^{-n\gamma}\prod^n_{i=1} xi^{\gamma-1}exp\left[-\sum^n_{i=1}\left(\frac{xi}{\alpha}\right)^\gamma\right]$$
+
+### 2- Função Log Verossimilhança
+
+$$l(\alpha,\gamma|x) = nlog(\gamma)-n\gamma log(\alpha)+(\gamma-1)\sum^n_{i=1} log(x_i)-\sum^n_{i=1}\left(\frac{x_i}{\alpha}\right)^\gamma$$
+
+### 3- Vetor Escore
+
+$$U(\alpha,\gamma)= \left( \frac{\partial l}{\partial \alpha},\frac{\partial l}{\partial \gamma} \right)$$
+
+Derivada em relação a $\alpha$ $$ \frac{\partial l}{\partial \alpha} = \frac{\gamma}{\alpha^{\gamma+1}}\sum^n_{i=1}xi^\gamma-\frac{n\gamma}{\alpha}$$
+
+Derivada em relação a $\gamma$ $$ \frac{\partial l}{\partial \gamma} = \frac{n}{\gamma} - nlog(\alpha) + \sum^n_{i=1} log(xi) - \sum^n_{i=1} \left(  \frac{xi}{\alpha}\right)^\gamma log\left(  \frac{xi}{\alpha}\right)$$
+
+Logo, o vetor escore se dá por:
+
+\$\$ U(\alpha,\gamma)=
+
+```{=tex}
+\begin{bmatrix}
+ \frac{\gamma}{\alpha^{\gamma+1}}\sum^n_{i=1}xi^\gamma-\frac{n\gamma}{\alpha} \\
+\frac{n}{\gamma} - nlog(\alpha) + \sum^n_{i=1} log(xi) - \sum^n_{i=1} \left(  \frac{xi}{\alpha}\right)^\gamma log\left(  \frac{xi}{\alpha}\right) \\
+\end{bmatrix}
+```
+\$\$
+
+### 4- Matriz Hessiana
+
+A segunda derivada para $\alpha$:
+
+$$
+\frac{\partial^2 l}{\partial \alpha^2} = \frac{n\gamma}{\alpha^2}-\frac{\gamma\left(\gamma+1\right)}{\alpha^{\gamma+2}}\sum^n_{i=1}xi^\gamma
+$$
+
+A segunda derivada para $\gamma$:
+
+$$
+\frac{\partial^2 l}{\partial \gamma^2} = -\frac{n}{\gamma^2}-\sum^n_{i=1}\left( \frac{xi}{\alpha}\right)^\gamma log\left( \frac{xi}{\alpha}\right)^2
+$$
+
+A derivada parcial para $\gamma$ e $\alpha$:
+
+$$\frac{\partial^2 l}{\partial \alpha \partial \gamma} =  
+\sum^n_{i=1} \left( \frac{xi}{\alpha}\right)^\gamma -\frac{\gamma \alpha^{(\gamma-1)}}{\alpha^{2\gamma}} \sum^n_{i=1}xi^\gamma .log\left( \frac{xi}{\alpha}\right)  -\frac{n}{\alpha} - \frac{1}{\alpha}
+$$ Montando a matriz hessiana, temos:
+
+\$\$ H(\alpha , \gamma) =
+
+```{=tex}
+\begin{bmatrix}
+
+\frac{n\gamma}{\alpha^2}-\frac{\gamma\left(\gamma+1\right)}{\alpha^{\gamma+2}}\sum^n_{i=1}xi^\gamma 
+
+& 
+
+\sum^n_{i=1} \left( \frac{xi}{\alpha}\right)^\gamma -\frac{\gamma \alpha^{(\gamma-1)}}{\alpha^{2\gamma}} \sum^n_{i=1}xi^\gamma .log\left( \frac{xi}{\alpha}\right)  -\frac{n}{\alpha} - \frac{1}{\alpha} 
+
+\\
+
+\sum^n_{i=1} \left( \frac{xi}{\alpha}\right)^\gamma -\frac{\gamma \alpha^{(\gamma-1)}}{\alpha^{2\gamma}} \sum^n_{i=1}xi^\gamma .log\left( \frac{xi}{\alpha}\right)  -\frac{n}{\alpha} - \frac{1}{\alpha}  
+
+& 
+
+-\frac{n}{\gamma^2}-\sum^n_{i=1}\left( \frac{xi}{\alpha}\right)^\gamma log\left( \frac{xi}{\alpha}\right)^2
+
+\\
+\end{bmatrix}
+```
+\$\$
+
+### 5- Testes
+
+```{r, eval=FALSE}
+# --------------------------------------------------------------
+#setwd("C:/Users/Rodrigo/Desktop/Repositórios/Inferencia 2024/ProvaPratica3_Inf")
+#dados <- read.csv("dados_ajuste_prova3.csv", sep = ',', header=TRUE)
+
+# Função Optim
+
+xi <- dados$x
+a <- scale(xi)    
+#Sabemos que alpha é a escala, então usei esta função para encontrar a excala de xi (n sei se está correto)
+
+g <- gamma(xi) #Declarei que g (gama) é 1 para testar se a função está funcionando
+theta_a <- c(a,g)
+theta0 <- c(5,5)
+
+# Optim
+
+We_LogV <- function(theta_a, xi){
+  A <- theta_a[1]
+  G <- theta_a[2]
+  xi <- dados$x
+  n <- length(xi)
+  
+  l_1 <- n*log(G) - n*G*log(A) + (G-1)*sum(log(xi)) - sum((xi/A)^G)
+  return(-l_1)
+}
+
+We_Opt <- optim(par = theta0, fn= We_LogV, gr = NULL, method = "BFGS", hessian = TRUE)
+
+We_Opt
+
+hist(as.vector(as.numeric(We_Opt)), ylab = "frequencia", xlab = "dados", freq = FALSE)
+
+# Newton Raphson
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# --------------------------------------------------------------
+```
+
+# Log-Normal
+
+Seja $X_1, X_2, \dots, X_n$ uma amostra aleatória de uma distribuição Log-Normal $LogNormal\left(\mu,\sigma^2\right)$, $x \geqslant 0$, com função de probabilidade:
+
+$$f(x; \mu, \sigma ) = \frac{1}{x\sigma\sqrt{2\pi}}exp\left[ -\frac{1}{2\sigma^2}(log(x)-\mu)^2 \right]$$ \### 1- Função de Verossimilhança
+
+$$L(\mu,\sigma|x) = \sigma^{-n}(2\pi)^{-\frac{n}{2}} \prod^n_{i=1}\frac{1}{xi} exp \left[ -\frac{1}{2\sigma^2} \sum^n_{i=1}\left( log(xi) - \mu \right)^2  \right] $$
+
+### 2- Função Log Verossimilhança
+
+$$l(\mu,\sigma|x) = -nlog(\sigma) - \frac{n}{2}log(2\pi) - \sum^n_{i=1} log(xi) - \frac{1}{2\sigma^2}\sum^n_{i=1} \left( log(xi)-\mu \right) ^2$$
+
+### 3- Vetor Escore
+
+$$U(\mu,\sigma)= \left( \frac{\partial l}{\partial \mu},\frac{\partial l}{\partial \sigma} \right)$$
+
+Em relação a $\mu$
+
+$$ \frac{\partial l}{\partial \mu} = \frac{1}{\sigma^2}\sum^n_{i=1} \left( log(xi)-\mu \right)$$
+
+Em relação a $\sigma$
+
+$$ \frac{\partial l}{\partial \sigma} = -\frac{n}{\sigma}+\frac{\sum^n_{i=1}\left( log(xi)-\mu \right)^2}{\sigma^3}$$
+
+Logo, o vetor escore se dá por:
+
+\$\$ U(\mu,\sigma)=
+
+```{=tex}
+\begin{bmatrix}
+\frac{1}{\sigma^2}\sum^n_{i=1} \left( log(xi)-\mu \right) \\
+-\frac{n}{\sigma}+\frac{\sum^n_{i=1}\left( log(xi)-\mu \right)^2}{\sigma^3} \\
+\end{bmatrix}
+```
+\$\$
+
+### 4 - Matriz Hessiana
+
+A segunda derivada para $\mu$:
+
+$$ \frac{\partial^2l}{\partial \mu^2} = -\frac{n}{\sigma^2}$$
+
+A segunda derivada para $\sigma$
+
+$$ \frac{\partial^2 l}{\partial \sigma^2} = \frac{n}{\sigma^2}+\frac{3}{\sigma^4}\sum^n_{i=1}\left( log(xi)-\mu \right)^2$$
+
+As derivadas parciais para $\mu$ e $\sigma$
+
+$$ \frac{\partial^2 l}{\partial \mu \partial \sigma} = \frac{\partial^2 l}{\partial \sigma \partial \mu} = -\frac{2}{\sigma^3}\sum^n_{i=1}\left( log(xi)-\mu \right) $$
+
+Portanto, temos que a matriz hessiana será:
+
+\$\$ H(\mu , \sigma) =
+
+```{=tex}
+\begin{bmatrix}
+
+-\frac{n}{\sigma^2} 
+
+& 
+
+-\frac{2}{\sigma^3}\sum^n_{i=1}\left( log(xi)-\mu \right) 
+
+\\
+
+-\frac{2}{\sigma^3}\sum^n_{i=1}\left( log(xi)-\mu \right) 
+
+& 
+
+\frac{n}{\sigma^2}+\frac{3}{\sigma^4}\sum^n_{i=1}\left( log(xi)-\mu \right)^2 
+
+\\
+\end{bmatrix}
+```
+\$\$
+
+### 5- Testes
+
+```{r, eval=FALSE}
+# --------------------------------------------------------------
+#setwd("C:/Users/Rodrigo/Desktop/Repositórios/Inferencia 2024/ProvaPratica3_Inf")
+dados <- read.csv("dados_ajuste_prova3.csv", sep = ',', header=TRUE)
+
+X <- dados$X
+xi <- dados$x
+n <- length(xi)
+sigma <- sd(xi)
+mi <- mean(xi)
+theta0 <- c(5,5)
+  
+theta_b <- c(mi, sigma)
+
+# Optim
+
+LM_LogV <- function(theta_b, xi){
+  
+  M <- theta_b[1]
+  S <- theta_b[2]
+  n <- length(xi)
+  xi <- dados$x
+  
+  l_2 <- -n*log(S) - (n/2)*log(2*pi) - sum(log(xi)) - (1/S^2)*sum(log(xi)-M)^2
+  return(-l_2)
+}
+
+LM_Opt <- optim(par = theta0, fn = LM_LogV, gr= NULL, method = "BFGS", hessian = TRUE)
+
+LM_Opt
+
+
+# Newton Raphson
+# Vetor Escore
+
+U <- function(theta_b, xi){
+  U_mu <- (1/theta_b[2]^2)*(log(xi)-theta_b[1])
+  U_sigma <- -(n/theta_b[2])+(sum(log(xi)-theta_b[1])^2)/theta_b[2]^3
+  
+  return(c(U_mu, U_sigma))
+}
+
+# Matriz Hessiana
+
+H <- function(theta_b,xi){
+  
+  m_2 <- n/theta[2]^2
+  sig_2 <- (n/theta[2]^2)+(3/theta[2]^4)*(sum(log(xi)-theta[1])^2)
+  mu_sig <- -(2/theta[2]^3)*(sum(log(xi)-theta[1]))
+  #mu_sig = sig_mu
+  
+  return(matrix(c(m_2, mu_sig, mu_sig, sig_2), nrow = 2, ncol = 2))
+}
+
+hist(xi, ylab = "frequencia", xlab = "dados", freq = FALSE)
+
+
+
+
+
+
+
+
+
+
+
+
+
+# --------------------------------------------------------------
+```
+
+# Gama Generalizada
+
+Seja $X_1, X_2, \dots, X_n$ uma amostra aleatória de uma distribuição Weibull $GG\left(\alpha,s ,\gamma\right)$, $x \geqslant 0$, com função de probabilidade:
+
+$$ f(x; \alpha, s, \gamma) = \frac{\gamma}{\Gamma(s)\alpha^{s\gamma}}x^{s\gamma-1}    exp\left[-\left(\frac{x}{\alpha}\right)^\gamma\right]$$
+
+### 1- Função de Verossimilhança
+
+$$ L(\alpha,s,\gamma|x) = \gamma^n \Gamma(s)^{-n} \alpha^{-ns\gamma} \prod^n_{i=1}xi^{s\gamma-1} exp\left[-\sum^n_{i=1}\left(\frac{xi}{\alpha}\right)^\gamma\right]
+$$ \### 2- Função Log Verossimilhança
+
+$$l(\alpha,s ,\gamma|x) = nlog(\gamma) - nlog\left(\Gamma(s) \right) - ns\gamma log(\alpha) + s(\gamma - 1) \sum^n_{i=1}  log(xi) -\sum^n_{i=1}\left(\frac{xi}{\alpha}\right)^\gamma$$
+
+### 3 - Vetor Escore
+
+$$U(\alpha,s,\gamma)= \left( \frac{\partial l}{\partial \alpha},\frac{\partial l}{\partial s},\frac{\partial l}{\partial \gamma} \right)$$
+
+Derivada em relação a $\alpha$
+
+$$ \frac{\partial l}{\partial \alpha} = \frac{-ns\gamma}{\alpha}+\gamma\sum^n_{i=1}\left(\frac{xi}{\alpha}\right)^\gamma \left(\frac{xi}{\alpha^2}\right)$$
+
+Derivada em relação a s
+
+\$\$ \frac{\partial l}{\partial s} = -n\frac{\Gamma'(s)}{\Gamma(s)}-n\gamma log(\alpha)+\gamma \sum\^n\_{i=1} log(xi)
+
+\$\$ Derivada em relação a $\gamma$
+
+$$ \frac{\partial l}{\partial \gamma} = \frac{n}{\gamma}-nslog(\alpha)+s\sum^n_{i=1}log(xi) - \sum^n_{i=1} \left( \frac{xi}{\alpha}\right)^\gamma log\left(\frac{xi}{\alpha}\right)$$
+
+### 4- Matriz Hessiana

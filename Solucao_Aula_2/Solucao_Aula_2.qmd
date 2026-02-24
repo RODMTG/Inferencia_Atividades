@@ -1,0 +1,291 @@
+---
+title: "Solução de exemplos e exercícios"
+subtitle: "Aula 03/02/2025 e Aula 05/02/2025"
+author: 
+  - name: Rodrigo Marreiros Tavares Graim
+    affiliations:
+      - name: Faculdade de Estatística - FAEST
+      - name: Universidade Federal do Pará - UFPA
+        department: Instituto de Ciências Exatas e Naturais - ICEN
+        
+    email: rodrigo.graim@icen.ufpa.br
+    
+format:
+  html:
+    math: mathjax
+  pdf: default
+editor: visual
+lang: pt
+theme: darkly
+---
+
+# Métodos de Estimação
+
+## Exemplo 4 - Caso discreto
+
+Temos uma caixa com bolas brancas e vermelhas. Sabe-se que a proporção ( $\theta$ ) de bolas vermelhas na caixa é ( $\frac{1}{3}$ ) ou ( $\frac{2}{3}$ ). Portanto, $\Theta$ = { $\frac{1}{3}, \frac{2}{3}$ }. Uma amostra de 3 bolas, retiradas com reposição da caixa, apresentou bola vermelha na ( $1^\text{a}$ ) extração e branca na ( $2^\text{a}$) e ( $3^\text{a}$ ) extrações. Obtenha uma estimativa de máxima verossimilhança para ( $\theta$ ).
+
+Resposta: Toma-se que $\Theta$ = { $\frac{1}{3}, \frac{2}{3}$ }
+
+A característica é que
+
+$$
+x_i =
+\begin{cases} 
+1, & \text{vermelha} \\
+0, & \text{branca}
+\end{cases}
+$$
+
+para i = 1,2,3. $X\sim\text{Ber}(\theta)$, a verossimilhança é dada por:
+
+$$L(\theta | x) = \prod^n_{i=1}\theta^{xi}.(1 - \theta)^{\sum^n_{i=1}(1 - x_i)}$$ $$ = \theta^{\sum^n_{i=1}xi}. (1 - \theta)^{n - \sum^n_{i=1} xi}$$
+
+Sabemos que $x_1 = 1, x_2 = 0, x_3 = 0$
+
+Logo
+
+$$\sum^3_{i=1}xi = 1$$
+
+Para $\theta = 1/3$, temos:
+
+$$L(\theta = 1/3 | X) = (1/3)^1 . (2/3)^{3-1}$$
+
+$$=(1/3).(2/3)^2 = 4/27 = 0,15$$
+
+e para $\theta = 2/3$, temos:
+
+$$L(\theta = 2/3 | X) = (2/3)^1 . (1/3)^{3-1}$$
+
+$$=(2/3).(1/3)^2 = 2/27 = 0,05$$
+
+Portanto, $\widehat{\theta} = 1/3$ é o estimador de máxima verossimilhança para $\theta$
+
+## Exemplo 5 - Suporte depende do parâmetro
+
+Sejam $X_1, \dots, X_n$ uma a.a de $X\sim\text{U}(\theta - 1/2, \theta + 1/2)$ Obtenha o estimador de máxima verossimilhança para $\theta$.
+
+Resposta:
+
+$$L(\theta | x) = \prod^n_{i=1} \frac{1}{(\theta + 1/2) - (\theta + 1/2)}. I(xi)_{[\theta - 1/2, \theta + 1/2]}$$
+
+$$=  \prod^n_{i=1}  I(xi)_{[\theta - 1/2, \theta + 1/2]}$$
+
+Temos para cada $x_i, i = 1, \dots, n$ que
+
+$$\theta - 1/2 \leqslant x_1 \leqslant \theta + 1/2 $$ $$\theta - 1/2 \leqslant x_2 \leqslant \theta + 1/2 $$ $$\vdots$$ $$\theta - 1/2 \leqslant x_{(n)} \leqslant \theta + 1/2 $$
+
+$$\theta - 1/2 \leqslant x_{(1)} \Longleftrightarrow \theta \leqslant x_{(1)} + 1/2 $$ $$x_{(n)} \leqslant \theta + 1/2 \Longleftrightarrow \theta \geqslant x_{(n)} - 1/2 $$ Logo,
+
+$$x_{(n)} - 1/2 \leqslant \theta \leqslant x_{(n)} + 1/2 $$
+
+Assim,
+
+$$ L(\theta | x) =\prod^n_{i=1}  I(xi)_{[\theta - 1/2, \theta + 1/2]}$$
+
+$$ = I(\theta)_{[x_{(n)} - 1/2 \space,\space x_{(1)} + 1/2]}$$
+
+Temos que qualquer valor de $\theta \in [x_{(n)} - 1/2 \space,\space x_{(1)} + 1/2]$ SERÁ UM EMV. Podemos assumir que
+
+$$\widehat{\theta} = \frac{x_{(n)} - 1/2 + x_{(1)} + 1/2}{2} $$
+
+$$\widehat{\theta} = \frac{x_{(n)} + x_{(1)}}{2} $$
+
+## Exemplo 7 - Propriedades do EMV
+
+Sejam $X_1, \dots, X_n$ uma a.a de $X\sim\text{Ber}(\theta)$ Obtenha o estimador de máxima verossimilhança para $g(\theta) = \theta(1-\theta)$.
+
+Resposta: Para o modelo Bernouli, temos que a função de verossimilhança é dada por
+
+$$L(\theta | x) = \prod^n_{i=1}\theta^{xi}.(1 - \theta)^{\sum^n_{i=1}(1 - x_i)}$$
+
+$$ = \theta^{\sum^n_{i=1}xi}. (1 - \theta)^{n - \sum^n_{i=1} xi}$$
+
+A log verossimilhança,
+
+$$l(\theta|x) = log(\theta) . \sum^n_{i=1} xi + (n - \sum^n_{i=1} xi) . log(1-\theta)$$
+
+A derivada do log,
+
+$$\frac{d}{d\theta} l(\theta|x) =  \frac{\sum^n_{i=1} xi}{\theta} + \frac{(n - \sum^n_{i=1} xi)}{1 - \theta}  . (-1)$$
+
+$$= \frac{\sum^n_{i=1} xi}{\theta} - \frac{(n - \sum^n_{i=1} xi)}{1 - \theta}$$
+
+Igualando a derivada a 0
+
+$$ \frac{\sum^n_{i=1} xi}{\widehat{\theta}} - \frac{(n - \sum^n_{i=1} xi)}{1 - \widehat{\theta}} = 0 $$
+
+$$\frac{\sum^n_{i=1} xi}{\widehat{\theta}} = \frac{(n - \sum^n_{i=1} xi)}{1 - \widehat{\theta}}$$
+
+$$ \frac{1-\widehat{\theta}}{\widehat{\theta}} = \frac{(n - \sum^n_{i=1} xi}{\sum^n_{i=1} xi}$$
+
+$$ \frac{1}{\widehat{\theta}} - \frac{\widehat{\theta}}{\widehat{\theta}} = \frac{n}{\sum^n_{i=1} xi} - \frac{\sum^n_{i=1} xi}{\sum^n_{i=1} xi}$$
+
+$$\frac{1}{\widehat{\theta}} = \frac{n}{\sum^n_{i=1} xi}$$
+
+$$\widehat{\theta} = \frac{\sum^n_{i=1} xi}{n} = \bar{x}$$
+
+Como $\widehat{\theta} = \bar{x}$ é o EMU para o $\theta$, temos pela propriedade da invariância que $g(\widehat{\theta})$ será o EMU para o $g(\theta)$. Assim:
+
+$$g(\widehat{\theta}) = \bar{x}(1-\bar{x})$$
+
+## Exemplo 8 - Ambos os parâmetros desconhecidos
+
+Sejam $X_1, \dots, X_n$ uma a.a de $X\sim\text{N}(\mu , \sigma^2)$ Obtenha o estimador de máxima verossimilhança para $\theta = (\mu , \sigma^2)$.
+
+Resposta: Sabemos que a função de verossimilhança é dada por:
+
+$$
+L(\theta | x) = \prod^n_{i=1} . \frac{1}{\sqrt{2\pi\sigma^2}} . exp \{
+- \frac{1}{2}.\frac{(\bar{x}-\mu)^2}{\sigma^2} \}
+$$
+
+$$
+= (2\pi\sigma^2)^{-\frac{n}{2}} . exp \{
+- \frac{1}{2\sigma^2}.\sum^n_{i=1}(\bar{x}-\mu)^2 
+\}
+$$
+
+A função de log verossimilhança é:
+
+$$
+l(\theta; x) = - \frac{n}{2} . log[2\pi\sigma^2] - \frac{1}{2\sigma^2} . \sum^n_{i=1} (x_i - \mu)^2
+$$
+$$
+= - \frac{n}{2} . log(2\pi) - \frac{n}{2} . log(\sigma^2) - \frac{1}{2\sigma^2}. \sum^n_{i=1}(x_i- \mu)^2
+$$
+
+As derivadas parciais são:
+- Em relação a Mi
+
+$$
+\frac{d}{d\mu} l(\theta;x) = - \frac{1}{2\sigma^2}\sum^n_{i=1}2.(x_i- \mu)^2.(-1)
+$$
+
+$$
+=  \frac{1}{\sigma^2}\sum^n_{i=1}(x_i- \mu)^2
+$$
+
+- Em relação a sigma²
+
+$$
+\frac{d}{d\mu} l(\theta;x) = -\frac{n}{2\sigma^2} + \frac{1}{2(\sigma^2)^2} . \sum^n_{i=1}(x_i- \mu)^2
+$$
+
+Igualando a 0:
+
+$$
+x_i =
+\begin{cases} 
+\frac{1}{\sigma^2}\sum^n_{i=1}(x_i- \widehat\mu)^2 = 0
+\\(1)
+\\
+\\
+-\frac{n}{2\sigma^2} + \frac{1}{2(\sigma^2)^2} . \sum^n_{i=1}(x_i- \widehat\mu)^2 = 0 
+\\ (2)
+\end{cases}
+$$
+
+Para (1) temos:
+
+$$
+\frac{1}{\sigma^2}\sum^n_{i=1}(x_i- \widehat\mu)^2 = 0
+$$
+
+$$
+\sum^n_{i=1}(x_i- \widehat\mu)^2 = 0
+$$
+
+$$
+\sum^n_{i=1} xi - \sum^n_{i=1} \widehat\mu = 0
+$$
+$$
+\sum^n_{i=1} xi - n\widehat\mu = 0
+$$
+
+$$
+- n\widehat\mu = - \sum^n_{i=1} xi
+$$
+
+$$
+\widehat\mu = \frac{\sum^n_{i=1} xi}{n}
+$$
+
+Substituindo (1) em (2) temos: 
+
+$$
+-\frac{n}{2\sigma^2} + \frac{1}{2(\sigma^2)^2} . \sum^n_{i=1}(x_i- \widehat\mu)^2 = 0
+$$
+
+$$
+\frac{1}{2(\sigma^2)^2} . \sum^n_{i=1}(x_i- \widehat\mu)^2 = \frac{n}{2\sigma^2}
+$$
+$$
+\frac{2(\sigma^2)^2}{2\sigma^2} = \frac{\sum^n_{i=1}(x_i- \widehat\mu)^2}{n}
+$$
+
+$$
+\sigma^2 = \frac{\sum^n_{i=1}(x_i- \widehat\mu)^2}{n}
+$$
+
+Assim, os estimadores de máxima verossimilhança são:
+
+$$
+\widehat\theta = (\bar{x}; \frac{\sum^n_{i=1}(x_i- \widehat\mu)^2}{n})
+$$
+
+## Exemplo 9 - Distribuição para grandes amostras
+
+Sejam $X_1, \dots, X_n$ uma a.a de $X\sim\text{Poisson}(\theta)$ Obtenha o EMV de $e^{-\theta}$ e sua distribuição assintótica.
+
+Resposta: Temos que $\widehat\theta = \bar{X}$. Pela propriedade da invariância temos que:
+
+$$ g(\widehat\theta) = e^{-\bar{X}}$$
+
+que é o EMV para $e^\theta$. A distribuiçãp assintótica é dada por:
+
+$$
+\sqrt{n}( e^{-\bar{X}} - e^{-\theta} )\stackrel{a}{\sim} N( 0, \theta e^{-2\theta} )
+$$
+
+Temos:
+
+$$
+\widehat\theta = f(x)
+$$
+
+$$
+X\sim\text{Normal}(\mu;\frac{\sigma^2}{n})
+$$
+$$
+ x = 0,1,2,3,\dots
+$$
+
+$$
+P(X=x) = \frac{e^{-\theta}\theta^x}{x!}
+$$
+
+$$
+P(X=0) = \frac{e^{-\theta}\theta^0}{0!}
+$$
+
+$$
+ = e^{-\theta} = g(\theta)
+$$
+
+Sabemos que:
+
+$$\widehat\theta = \bar{x}$$
+
+Como $g(\theta) = e^-\theta$, temos por invariância que: 
+
+$$g(\widehat\theta) = e^{-\widehat\theta} = e^{-\bar{x}}$$
+
+Sabemos que $I_f(\theta) = \frac{1}{\theta}$, portanto temos:
+
+$$\sqrt{n}( e^{-\bar{X}} - e^{-\theta} )\sim N \left( 0, \frac{[(e^{-\theta})']^2}{\frac{1}{\theta}} \right)
+$$
+
+$$
+= \left( 0, \theta . e^{2\theta} \right)
+$$

@@ -1,0 +1,72 @@
+```{=html}
+<style>
+body{text-align: justify}
+</style>
+```
+::: progress
+::: {.progress-bar style="width: 5%; background-color: green;"}
+:::
+:::
+
+# Aulas
+
+UFPA - Mirante do Rio - Sala 410
+
+Todas as segundas, quartas e sextas das 14:50 às 18:20
+
+## Revisão (CP1 e CP2)
+
+### Aula 1 - 25/11/2024
+
+#### Experimentos Aleatórios
+
+Toda situação a qual não conseguimos prever com certeza
+
+#### Espaço Amostral
+
+É o conjunto de todas as possibilidades do experimento aleatório, normalmente representado por S (de Space), E (de Espaço) ou $\Omega$
+
+Exemplo: No caso de um lançamento de uma moeda, temos: $\Omega$ = {"cara" , "coroa"}
+
+#### Probabilidade
+
+É uma função que atribui valores no intevalo \[0,1\] para elementos de $\Omega$
+
+#### Evento
+
+É um subconjunto de $\Omega$
+
+#### Axiomas de Komogorov
+
+1.  P($\Omega$) = 1
+2.  Se A $\subset$ $\Omega$, P(A) $\in$ \[0,1\]
+
+#### Variável Aleatória
+
+-   Discretas: Formada por um conjunto enumerável de elementos
+
+    -   Função de Probabilidade: P( X = x) = px
+
+        | x      | x1      | x2      | $\cdots$ | xn      |
+        |--------|---------|---------|----------|---------|
+        | P(X=x) | P(X=x1) | P(X=x2) | $\cdots$ | P(X=xn) |
+
+    -   Esperança: E(x) = $\sum$ xi P( X=xi)
+
+        = xi . P(X=x1) + x2 . P(X=x2) + $\cdots$ + xn . P(X=xn)
+
+    -   Variância: Var(x) = E(x²) - \[E(x)\]²
+
+        em que, E(x²) = $\sum$ xi² . P(X=xi)
+
+    -   Função de Distribuição
+
+        F(x) = P(X $\leqslant$ x) P (X=x1) + P (X=x2) + $\cdots$ + P (X $\leqslant$x)
+
+        = $\sum_{X+x} P(X=x)$
+
+-   Contínuas: Formada por um conjunto não enumerável de elementos
+
+### Aula 2 - 27/11/2024
+
+### Aula 3 - 29/11/2024
